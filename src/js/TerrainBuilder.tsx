@@ -3513,6 +3513,12 @@ const TerrainBuilder = forwardRef<TerrainBuilderRef, TerrainBuilderProps>(
             updateChunkSystemCamera(threeCamera);
             loadNewChunksInViewDistance();
             processChunkRenderQueue();
+            if (mouseMoveAnimationRef.current) {
+                cancelAnimationFrame(mouseMoveAnimationRef.current);
+            }
+            mouseMoveAnimationRef.current = requestAnimationFrame(
+                updatePreviewPosition
+            );
         };
         const loadNewChunksInViewDistance = () => {
             const chunkSystem = getChunkSystem();
