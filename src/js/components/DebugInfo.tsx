@@ -6,12 +6,42 @@ const DebugInfo = ({
 }) => {
     const [fps, setFps] = useState(0);
     const [cameraPosition, setCameraPosition] = useState({ x: 0, y: 0, z: 0 });
+    const [previewPosition, setPreviewPosition] = useState({ x: 0, y: 0, z: 0 });
     const frameTimesRef = useRef([]);
     const lastTimeRef = useRef(performance.now());
     const frameRef = useRef(null);
-    const cameraUpdateRef = useRef(null);
+    const sceneUpdateRef = useRef(null);
+
+    const formatCoordinate = (value, precision = 10) => {
+        if (!Number.isFinite(value)) {
+            return 0;
+        }
+        return Math.round(value * precision) / precision;
+    };
 
     useEffect(() => {
+        const measureFps = () => {
+            const now = performance.now();
+            const delta = now - lastTimeRef.current;
+            lastTimeRef.current = now;
+
+            if (delta < 1000) {
+                frameTimesRef.current.push(delta);
+
+                if (frameTimesRef.current.length > 60) {
+                    frameTimesRef.current.shift();
+                }
+
+                const avg =
+                    frameTimesRef.current.reduce((sum, time) => sum + time, 0) /
+                    frameTimesRef.current.length;
+                const currentFps = Math.round(1000 / avg);
+
+                setFps(currentFps);
+            }
+            frameRef.current = requestAnimationFrame(measureFps);
+        };
+
         frameRef.current = requestAnimationFrame(measureFps);
         return () => {
             if (frameRef.current) {
@@ -21,7 +51,7 @@ const DebugInfo = ({
     }, [terrainBuilderRef]);
 
     useEffect(() => {
-        const updateCameraPosition = () => {
+        const updateScenePositionInfo = () => {
             const camera = terrainBuilderRef?.current?.cameraRef;
             if (camera) {
                 setCameraPosition({
@@ -30,36 +60,23 @@ const DebugInfo = ({
                     z: camera.position.z,
                 });
             }
-            cameraUpdateRef.current = requestAnimationFrame(updateCameraPosition);
+            const preview = terrainBuilderRef?.current?.previewPositionRef;
+            if (preview) {
+                setPreviewPosition({
+                    x: preview.x,
+                    y: preview.y,
+                    z: preview.z,
+                });
+            }
+            sceneUpdateRef.current = requestAnimationFrame(updateScenePositionInfo);
         };
-        cameraUpdateRef.current = requestAnimationFrame(updateCameraPosition);
+        sceneUpdateRef.current = requestAnimationFrame(updateScenePositionInfo);
         return () => {
-            if (cameraUpdateRef.current) {
-                cancelAnimationFrame(cameraUpdateRef.current);
+            if (sceneUpdateRef.current) {
+                cancelAnimationFrame(sceneUpdateRef.current);
             }
         };
     }, [terrainBuilderRef]);
-    const measureFps = () => {
-        const now = performance.now();
-        const delta = now - lastTimeRef.current;
-        lastTimeRef.current = now;
-
-        if (delta < 1000) {
-            frameTimesRef.current.push(delta);
-
-            if (frameTimesRef.current.length > 60) {
-                frameTimesRef.current.shift();
-            }
-
-            const avg =
-                frameTimesRef.current.reduce((sum, time) => sum + time, 0) /
-                frameTimesRef.current.length;
-            const currentFps = Math.round(1000 / avg);
-
-            setFps(currentFps);
-        }
-        frameRef.current = requestAnimationFrame(measureFps);
-    };
 
     return (
         <div className="w-full h-fit text-xs font-normal gap-y-1 flex flex-col text-[#F1F1F1]"
@@ -91,7 +108,7 @@ const DebugInfo = ({
             >
                 <span className="text-left text-xs text-[#F1F1F1] whitespace-nowrap">Preview Position</span>
                 <span className="text-right">
-                    {`${Math.round(terrainBuilderRef?.current?.previewPositionRef?.x * 10) / 10}, ${Math.round(terrainBuilderRef?.current?.previewPositionRef?.y * 100) / 100}, ${Math.round(terrainBuilderRef?.current?.previewPositionRef?.z * 100) / 100}`}
+                    {`${formatCoordinate(previewPosition.x, 10)}, ${formatCoordinate(previewPosition.y, 100)}, ${formatCoordinate(previewPosition.z, 100)}`}
                 </span>
             </div>
             <div className="flex justify-between w-full text-right opacity-0 duration-150 fade-down"
