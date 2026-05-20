@@ -70,6 +70,19 @@ export default function SettingsMenu({ terrainBuilderRef, onResetCamera, isCompa
                     console.error("Error loading view distance:", error);
                 }
 
+                // Load saved auto-save setting
+                try {
+                    const savedAutoSave = await DatabaseManager.getData(STORES.SETTINGS, "autoSaveEnabled");
+                    if (typeof savedAutoSave === "boolean") {
+                        setAutoSaveEnabled(savedAutoSave);
+                        if (terrainBuilderRef?.current?.toggleAutoSave) {
+                            terrainBuilderRef.current.toggleAutoSave(savedAutoSave);
+                        }
+                    }
+                } catch (error) {
+                    console.error("Error loading auto-save setting:", error);
+                }
+
                 // Load low-res sculpt flag
                 try {
                     const savedLowRes = await DatabaseManager.getData(STORES.SETTINGS, "lowResDrag");
@@ -151,10 +164,15 @@ export default function SettingsMenu({ terrainBuilderRef, onResetCamera, isCompa
         await DatabaseManager.saveData(STORES.SETTINGS, "viewDistance", value);
     };
 
-    const handleAutoSaveToggle = (checked: boolean) => {
+    const handleAutoSaveToggle = async (checked: boolean) => {
         setAutoSaveEnabled(checked);
         if (terrainBuilderRef?.current?.toggleAutoSave) {
             terrainBuilderRef.current.toggleAutoSave(checked);
+        }
+        try {
+            await DatabaseManager.saveData(STORES.SETTINGS, "autoSaveEnabled", checked);
+        } catch (error) {
+            console.error("Error saving auto-save setting:", error);
         }
     };
 
