@@ -1346,8 +1346,9 @@ const EnvironmentBuilder = (
         // Don't save when clearing due to empty DB during refresh - this prevents
         // overwriting a pending save that might be in progress
         if (shouldSave) {
-            updateLocalStorage();
+            return updateLocalStorage();
         }
+        return Promise.resolve();
     };
     const getRandomValue = (min, max) => {
         return Math.random() * (max - min) + min;
@@ -1758,6 +1759,7 @@ const EnvironmentBuilder = (
         });
 
         setTotalEnvironmentObjects(allObjects.length);
+        return savePromise;
     };
 
     const getPlacementPositions = (centerPos, placementSize) => {
