@@ -1955,7 +1955,7 @@ const TerrainBuilder = forwardRef<TerrainBuilderRef, TerrainBuilderProps>(
                         firstLoadCompletedRef.current = false; // Reset spatial hash init flag
                     }
                     if (environmentBuilderRef?.current?.clearEnvironments) {
-                        environmentBuilderRef.current.clearEnvironments(); // Should also handle its own DB persistence
+                        await environmentBuilderRef.current.clearEnvironments(); // Should also handle its own DB persistence
                     }
                     isPlacingRef.current = false;
                     recentlyPlacedBlocksRef.current = new Set();
