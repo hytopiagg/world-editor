@@ -1692,7 +1692,7 @@ const ToolBar = ({
                                 <input
                                     id="mapFileInput"
                                     type="file"
-                                    accept=".json,.zip"
+                                    accept=".zip,.json,application/zip,application/x-zip-compressed,application/json"
                                     onChange={onMapFileSelected}
                                     style={{ display: "none" }}
                                 />
