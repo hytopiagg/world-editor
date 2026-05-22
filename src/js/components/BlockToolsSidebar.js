@@ -1035,12 +1035,13 @@ const BlockToolsSidebar = ({
     };
 
     const handleBlockSelect = async (blockType) => {
-        // Keep Terrain tool active while changing blocks; deactivate others
+        // Keep block-compatible tools active while changing block materials.
         try {
             const manager = terrainBuilderRef?.current?.toolManagerRef?.current;
             const activeToolInstance = manager?.getActiveTool?.();
             const activeToolName = activeToolInstance?.name;
-            if (activeToolName && activeToolName !== "terrain") {
+            const blockCompatibleTools = new Set(["terrain", "wall", "ground"]);
+            if (activeToolName && !blockCompatibleTools.has(activeToolName)) {
                 terrainBuilderRef?.current?.activateTool(null);
             }
         } catch (_) {
