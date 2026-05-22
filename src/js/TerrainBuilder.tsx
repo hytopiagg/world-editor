@@ -1842,12 +1842,27 @@ const TerrainBuilder = forwardRef<TerrainBuilderRef, TerrainBuilderProps>(
         const updateTerrainFromToolBar = (terrainData) => {
             loadingManager.showLoading("Updating terrain...", 0);
             terrainRef.current = terrainData;
+            const terrainPositions = new Set(Object.keys(terrainData || {}));
+            rotationsRef.current = Object.fromEntries(
+                Object.entries(rotationsRef.current).filter(([posKey]) =>
+                    terrainPositions.has(posKey)
+                )
+            );
+            shapesRef.current = Object.fromEntries(
+                Object.entries(shapesRef.current).filter(([posKey]) =>
+                    terrainPositions.has(posKey)
+                )
+            );
             loadingManager.updateLoading(
                 "Saving imported terrain to database...",
                 15
             );
             if (terrainData) {
-                DatabaseManager.saveData(STORES.TERRAIN, "current", terrainData)
+                Promise.all([
+                    DatabaseManager.saveData(STORES.TERRAIN, "current", terrainData),
+                    DatabaseManager.saveData(STORES.TERRAIN, "current-rotations", rotationsRef.current),
+                    DatabaseManager.saveData(STORES.TERRAIN, "current-shapes", shapesRef.current),
+                ])
                     .then(() => {
                         pendingChangesRef.current = {
                             terrain: { added: {}, removed: {} },
