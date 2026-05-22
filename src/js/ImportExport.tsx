@@ -20,7 +20,10 @@ export const importMap = async (
         loadingManager.showLoading("Starting import process...", 0);
 
         // Check if file is a ZIP
-        const isZipFile = file.name.toLowerCase().endsWith('.zip') || file.type === 'application/zip';
+        const isZipFile =
+            file.name.toLowerCase().endsWith('.zip') ||
+            file.type === 'application/zip' ||
+            file.type === 'application/x-zip-compressed';
 
         if (isZipFile) {
             // Handle ZIP file import
