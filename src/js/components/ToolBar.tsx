@@ -2704,6 +2704,26 @@ const ToolBar = ({
                     💡 <strong>Tip:</strong> The SDK can access default assets and blocks without needing to export them.
                 </div>
 
+                <div style={{
+                    marginBottom: '20px',
+                    padding: '12px 14px',
+                    backgroundColor: 'rgba(255,255,255,0.05)',
+                    borderRadius: '8px',
+                    border: '1px solid rgba(255,255,255,0.1)',
+                    fontSize: '13px',
+                    lineHeight: 1.5,
+                    color: '#d9e2f1',
+                    textAlign: 'left'
+                }}>
+                    <div style={{ fontWeight: 600, marginBottom: '6px' }}>Using your export</div>
+                    <div>
+                        The downloaded ZIP includes <strong>map.json</strong> plus any custom assets needed by the map.
+                        Import the ZIP back into the editor to continue editing, or use <strong>map.json</strong> with your
+                        HYTOPIA SDK project. Enable the default asset options only when your project needs bundled copies
+                        of built-in textures, models, or skyboxes.
+                    </div>
+                </div>
+
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '24px' }}>
                     <label style={{
                         display: 'flex',
