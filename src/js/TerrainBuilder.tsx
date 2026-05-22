@@ -1948,6 +1948,8 @@ const TerrainBuilder = forwardRef<TerrainBuilderRef, TerrainBuilderProps>(
                 localStorage.setItem("IS_DATABASE_CLEARING", "true");
                 try {
                     terrainRef.current = {};
+                    rotationsRef.current = {};
+                    shapesRef.current = {};
                     totalBlocksRef.current = 0;
                     clearChunks();
                     if (spatialGridManagerRef.current) {
@@ -1979,25 +1981,15 @@ const TerrainBuilder = forwardRef<TerrainBuilderRef, TerrainBuilderProps>(
                             // Failed to clear undo/redo history
                         }
                     };
-                    clearUndoRedo(); // Call async clear
+                    await clearUndoRedo();
                     if (DatabaseManager.deleteAllByPrefix) {
-                        DatabaseManager.deleteAllByPrefix(STORES.TERRAIN)
-                            .then(() => {
-                                resetPendingChanges();
-                                lastSaveTimeRef.current = Date.now();
-                            })
-                            .catch((error) => {
-                                // Error clearing terrain keys for project
-                            });
+                        await DatabaseManager.deleteAllByPrefix(STORES.TERRAIN);
+                        resetPendingChanges();
+                        lastSaveTimeRef.current = Date.now();
                     } else {
-                        DatabaseManager.clearStore(STORES.TERRAIN)
-                            .then(() => {
-                                resetPendingChanges();
-                                lastSaveTimeRef.current = Date.now();
-                            })
-                            .catch((error) => {
-                                // Error clearing terrain store
-                            });
+                        await DatabaseManager.clearStore(STORES.TERRAIN);
+                        resetPendingChanges();
+                        lastSaveTimeRef.current = Date.now();
                     }
                 } catch (error) {
                     // Error during clearMap operation
