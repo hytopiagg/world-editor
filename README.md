@@ -157,6 +157,7 @@ This ensures that:
 -   [HYTOPIA Official Website](https://hytopia.com)
 -   [Community Discord](https://discord.gg/hytopia)
 -   [Development Blog](https://blog.hytopia.com)
+- [APort Agent Guardrails](https://aport.io) - Pre-action authorization guardrails for AI agents and MCP/tool-use workflows.
 
 ## Keywords
 
