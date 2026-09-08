@@ -90,12 +90,12 @@ function main() {
         }
     });
     
-    // Remove blocks from manifest that no longer exist
-    const removedBlocks = [];
+    // Keep missing blocks reserved: old maps may still refer to their IDs,
+    // and a texture restored later must receive its original assignment.
+    const missingBlocks = [];
     Object.keys(manifest).forEach(blockName => {
         if (!discoveredBlocks.has(blockName)) {
-            delete updatedManifest[blockName];
-            removedBlocks.push(blockName);
+            missingBlocks.push(blockName);
         }
     });
     
@@ -106,14 +106,14 @@ function main() {
         });
     }
     
-    if (removedBlocks.length > 0) {
-        console.log(`\nRemoved ${removedBlocks.length} block(s) from manifest (no longer exist):`);
-        removedBlocks.forEach(name => {
-            console.log(`  - ${name}`);
+    if (missingBlocks.length > 0) {
+        console.log(`\nReserved IDs for ${missingBlocks.length} block(s) with missing textures:`);
+        missingBlocks.forEach(name => {
+            console.log(`  - ${name}: ID ${manifest[name]}`);
         });
     }
     
-    if (newBlocks.length === 0 && removedBlocks.length === 0) {
+    if (newBlocks.length === 0) {
         console.log('\nNo changes needed. Manifest is up to date.');
         return;
     }

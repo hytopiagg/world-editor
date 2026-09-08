@@ -138,7 +138,7 @@ node scripts/update-block-manifest.js
 This script will:
 - Discover all blocks in the assets directory
 - Add any new blocks to the manifest with appropriate IDs (starting from the highest existing ID + 1)
-- Remove blocks that no longer exist
+- Retain IDs for blocks whose textures are missing, so those IDs cannot be reassigned and restored blocks keep their original IDs
 - Sort the manifest by ID for readability
 
 ### Adding New Blocks
