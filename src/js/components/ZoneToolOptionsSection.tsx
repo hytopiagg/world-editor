@@ -317,7 +317,9 @@ export default function ZoneToolOptionsSection({ zoneTool, isCompactMode }: Zone
     const handleSaveZoneName = useCallback(() => {
         if (!selectedZone) return;
         
-        zoneManager.updateZone(selectedZone.id, { name: editNameValue.trim() || undefined });
+        // Pass the raw value (possibly ""): ZoneManager treats an empty string
+        // as "clear the name", while undefined would leave the old name in place.
+        zoneManager.updateZone(selectedZone.id, { name: editNameValue });
         const updated = zoneManager.getZone(selectedZone.id);
         if (updated) {
             setSelectedZone(updated);
