@@ -8,6 +8,7 @@ import * as THREE from "three";
 import { DatabaseManager, STORES } from "./DatabaseManager";
 import { Zone, ZonePosition, ZoneDimensions, ZONE_LABEL_PRESETS } from "../types/DatabaseTypes";
 import { getViewDistance } from "../constants/terrain";
+import { normalizeZoneName } from "../utils/zoneName";
 
 // Generate a unique ID for zones
 const generateZoneId = (): string => {
@@ -249,7 +250,8 @@ class ZoneManager {
         }
         
         // Apply updates
-        if (updates.name !== undefined) zone.name = updates.name || undefined;
+        // An explicit empty string clears the name; undefined leaves it unchanged.
+        if (updates.name !== undefined) zone.name = normalizeZoneName(updates.name);
         if (updates.label !== undefined) zone.label = updates.label;
         if (updates.position !== undefined) zone.position = { ...updates.position };
         if (updates.dimensions !== undefined) zone.dimensions = { ...updates.dimensions };
