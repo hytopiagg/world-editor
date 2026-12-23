@@ -7,6 +7,7 @@ interface WallToolOptionsSectionProps {
 
 export default function WallToolOptionsSection({ wallTool, isCompactMode }: WallToolOptionsSectionProps) {
     const [wallHeight, setWallHeight] = useState<number>(wallTool?.wallHeight ?? 1);
+    const [editingEmpty, setEditingEmpty] = useState(false);
     const [isDeleteMode, setIsDeleteMode] = useState<boolean>(wallTool?.isCtrlPressed ?? false);
 
     // Keep local state in sync with tool object
@@ -24,6 +25,7 @@ export default function WallToolOptionsSection({ wallTool, isCompactMode }: Wall
     }
 
     const updateHeight = (value: number) => {
+        setEditingEmpty(false);
         const newVal = Math.max(1, value);
         setWallHeight(newVal);
         wallTool.setWallHeight?.(newVal);
@@ -53,9 +55,17 @@ export default function WallToolOptionsSection({ wallTool, isCompactMode }: Wall
                     <input
                         type="number"
                         min={1}
-                        value={wallHeight}
+                        value={editingEmpty ? "" : wallHeight}
+                        onBlur={() => setEditingEmpty(false)}
                         onKeyDown={(e) => e.stopPropagation()}
-                        onChange={e => updateHeight(parseInt(e.target.value))}
+                        onChange={e => {
+                            const value = parseInt(e.currentTarget.value, 10);
+                            if (!Number.isFinite(value)) {
+                                setEditingEmpty(true);
+                                return;
+                            }
+                            updateHeight(value);
+                        }}
                         className="w-[34.5px] px-1 py-0.5 border border-white/10 hover:border-white/20 focus:border-white rounded text-[#F1F1F1] text-xs text-center outline-none appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                     />
                     <input
