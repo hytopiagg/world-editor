@@ -7,6 +7,7 @@ interface StaircaseToolOptionsSectionProps {
 
 export default function StaircaseToolOptionsSection({ staircaseTool, isCompactMode }: StaircaseToolOptionsSectionProps) {
     const [staircaseWidth, setStaircaseWidth] = useState<number>(staircaseTool?.staircaseWidth ?? 1);
+    const [editingEmpty, setEditingEmpty] = useState(false);
     const [isDeleteMode, setIsDeleteMode] = useState<boolean>(staircaseTool?.isCtrlPressed ?? false);
     const [fillUnderneath, setFillUnderneath] = useState<boolean>(staircaseTool?.fillUnderneath ?? false);
 
@@ -26,6 +27,7 @@ export default function StaircaseToolOptionsSection({ staircaseTool, isCompactMo
 
     // Handlers -------------------------------------------------------------
     const updateWidth = (value: number) => {
+        setEditingEmpty(false);
         const newVal = Math.max(1, value);
         setStaircaseWidth(newVal);
         staircaseTool.setStaircaseWidth?.(newVal);
@@ -70,9 +72,17 @@ export default function StaircaseToolOptionsSection({ staircaseTool, isCompactMo
                     <input
                         type="number"
                         min={1}
-                        value={staircaseWidth}
+                        value={editingEmpty ? "" : staircaseWidth}
+                        onBlur={() => setEditingEmpty(false)}
                         onKeyDown={(e) => e.stopPropagation()}
-                        onChange={e => updateWidth(parseInt(e.target.value))}
+                        onChange={e => {
+                            const value = parseInt(e.currentTarget.value, 10);
+                            if (!Number.isFinite(value)) {
+                                setEditingEmpty(true);
+                                return;
+                            }
+                            updateWidth(value);
+                        }}
                         className="w-[34.5px] px-1 py-0.5 bg-white/10 border border-white/10 hover:border-white/20 focus:border-white rounded text-[#F1F1F1] text-xs text-center outline-none appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                     />
                     {/* add slider */}
