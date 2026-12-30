@@ -484,10 +484,12 @@ const PixelEditorCanvas = forwardRef(
             const alpha = selectedOpacity / 100;
             
             if (selectedTool === TOOLS.PENCIL) {
+                if (alpha <= 0) return;
+
                 const colorRgba = { ...hexToRgb(selectedColor), a: alpha };
                 
                 // If alpha < 1, blend with existing color
-                if (alpha < 1 && alpha > 0) {
+                if (alpha < 1) {
                     const existingIndex = (y * GRID_SIZE + x) * 4;
                     const existingR = currentDrawingRef.current.data[existingIndex];
                     const existingG = currentDrawingRef.current.data[existingIndex + 1];
